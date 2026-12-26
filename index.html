@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Зул сарын захидал</title>
+  <meta name="description" content="Шинэ жил гарахын өмнөхөн нямбай нугалсан хэдэн захидал." />
+  <meta name="theme-color" content="#51252F" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='16' width='52' height='36' rx='3' fill='%23E9D8C8'/%3E%3Cpath d='M6 18 32 38 58 18' fill='none' stroke='%23D6B98D' stroke-width='3'/%3E%3Ccircle cx='32' cy='38' r='8' fill='%2367313B'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&family=Bad+Script&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="is-opening">
+
+  <!-- ═════════════ OPENING ═════════════ -->
+  <section id="opening" class="opening" aria-label="Эхлэл">
+    <div class="opening__stage">
+      <div class="env" id="openingEnvelope" aria-hidden="true">
+        <span class="env__shadow" aria-hidden="true"></span>
+        <span class="env__back" aria-hidden="true"></span>
+        <span class="env__liner" aria-hidden="true"></span>
+
+        <span class="env__flower" aria-hidden="true">
+          <svg viewBox="0 0 200 400" class="hero-flower" id="heroFlower"></svg>
+        </span>
+
+        <span class="env__front" aria-hidden="true">
+          <svg viewBox="0 0 300 200" preserveAspectRatio="none">
+            <path d="M0 0 L150 112 L300 0 L300 200 L0 200 Z" fill="#EBDCCB"/>
+            <path d="M0 200 L130 98 Q150 86 170 98 L300 200 Z" fill="#E3D1BE"/>
+            <path d="M0 0 L150 112 L300 0" fill="none" stroke="#C9B19B" stroke-width="1"/>
+            <path d="M0 200 L130 98 Q150 86 170 98 L300 200" fill="none" stroke="#C9B19B" stroke-width="1"/>
+          </svg>
+          <span class="env__stamp">
+            <svg viewBox="0 0 44 52"><rect x="1" y="1" width="42" height="50" fill="#EFE2D4" stroke="#A77B70" stroke-dasharray="2 2"/><rect x="5" y="5" width="34" height="42" fill="#67313B"/><path d="M22 14 L29 27 H25 L31 37 H13 L19 27 H15 Z" fill="#344137"/><circle cx="22" cy="12" r="1.6" fill="#D6B98D"/><rect x="20.5" y="37" width="3" height="4" fill="#C69B82"/></svg>
+          </span>
+          <span class="env__postmark">
+            <svg viewBox="0 0 90 46"><circle cx="23" cy="23" r="19" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="23" cy="23" r="14" fill="none" stroke="currentColor" stroke-width=".8"/><path d="M46 14 Q56 10 66 14 T86 14 M46 23 Q56 19 66 23 T86 23 M46 32 Q56 28 66 32 T86 32" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+          </span>
+        </span>
+
+        <span class="env__flap" aria-hidden="true">
+          <span class="env__flap-face env__flap-face--out"></span>
+          <span class="env__flap-face env__flap-face--in"></span>
+        </span>
+
+        <span class="env__seal" aria-hidden="true">
+          <span class="seal-sprig"></span>
+          <span class="seal-wax"></span>
+        </span>
+      </div>
+
+    </div>
+
+    <div class="opening__bloom" aria-hidden="true"><canvas id="bloomBaked"></canvas><canvas id="bloomCanvas"></canvas></div>
+  </section>
+
+  <!-- ═════════════ HOME ═════════════ -->
+  <div class="home" id="home" aria-hidden="true">
+    <div class="atmos" aria-hidden="true">
+      <div class="atmos__glow"></div>
+      <div class="atmos__bokeh"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="atmos__grain"></div>
+    </div>
+    <div class="snow" id="snow" aria-hidden="true"></div>
+
+    <main>
+      <section class="scene" aria-label="Шинэ жилийн гацуур">
+        <header class="scene__header">
+          <h1 class="sr-only">Шинэ жилийн мэнд</h1>
+        </header>
+
+        <div class="tree" id="tree">
+          <svg class="tree__window" viewBox="0 0 400 430" aria-hidden="true">
+            <defs>
+              <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A1A21"/><stop offset=".7" stop-color="#47212A"/><stop offset="1" stop-color="#51252F"/></linearGradient>
+              <radialGradient id="moonGlow" cx="290" cy="105" r="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF1DC" stop-opacity=".28"/><stop offset=".25" stop-color="#FFE2C0" stop-opacity=".08"/><stop offset="1" stop-color="#FFE2C0" stop-opacity="0"/></radialGradient>
+              <clipPath id="glass"><path d="M40 430V185a160 160 0 0 1 320 0v245z"/></clipPath>
+            </defs>
+            <g clip-path="url(#glass)">
+              <rect width="400" height="430" fill="url(#night)"/>
+              <rect width="400" height="430" fill="url(#moonGlow)"/>
+              <circle cx="290" cy="105" r="13" fill="#F6E6CF" opacity=".75"/>
+              <g fill="#E9D8C8" opacity=".45"><circle cx="96" cy="120" r="1"/><circle cx="150" cy="70" r=".8"/><circle cx="230" cy="58" r="1"/><circle cx="330" cy="190" r=".8"/><circle cx="72" cy="210" r=".9"/><circle cx="180" cy="150" r=".7"/><circle cx="252" cy="200" r=".9"/></g>
+              <path d="M40 430V352l22-12 22 12v-18l18-10 18 10v26h14v-30l26-16 26 16v24h16v-12l20-12 20 12v-20l24-14 24 14v32h14v-22l18-11 18 11h20v98z" fill="#1C0A13" opacity=".9"/>
+              <g fill="#FFCF8A" opacity=".55"><rect x="60" y="358" width="4" height="5"/><rect x="146" y="350" width="4" height="5"/><rect x="160" y="362" width="4" height="5"/><rect x="246" y="346" width="4" height="5"/><rect x="300" y="360" width="4" height="5"/></g>
+            </g>
+            <g fill="none" stroke="#C69B82">
+              <path d="M30 430V185a170 170 0 0 1 340 0v245" stroke-width="5" opacity=".5"/>
+              <path d="M40 430V185a160 160 0 0 1 320 0v245" stroke-width="1.2" opacity=".6"/>
+              <path d="M200 25v405M40 185h320M40 310h320" stroke-width="3" opacity=".42"/>
+            </g>
+          </svg>
+          <div class="tree__floor" aria-hidden="true"></div>
+          <div class="tree__halo" aria-hidden="true"></div>
+          <svg class="tree__svg" id="treeSvg" viewBox="0 0 400 600" aria-hidden="true"></svg>
+          <div class="tree__hangers" id="treeHangers"></div>
+        </div>
+
+        <p class="sr-only" id="treeProgress" aria-live="polite"></p>
+
+      </section>
+
+    </main>
+
+    <!-- a small music corner: a record that opens into a tiny player -->
+    <button class="music" id="musicToggle" type="button" aria-expanded="false" aria-controls="player" aria-label="Хөгжим" title="Хөгжим">
+      <span class="music__disc" aria-hidden="true"><span class="music__label"></span></span>
+    </button>
+    <div class="player" id="player" role="group" aria-label="Хөгжим" hidden>
+      <div class="player__deck" aria-hidden="true">
+        <span class="player__disc"><span class="player__grooves"></span><span class="player__label"></span><span class="player__sheen"></span></span>
+        <span class="player__cover"><span class="player__glow"></span></span>
+      </div>
+      <div class="player__side">
+        <p class="player__title" id="playerTitle"></p>
+        <p class="player__sub" id="playerSub"></p>
+        <div class="player__controls">
+          <button class="player__btn player__play" id="playerPlay" type="button" aria-label="Тоглуулах">
+            <svg class="player__icon player__icon--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6L18 12z" fill="currentColor"/></svg>
+            <svg class="player__icon player__icon--pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5h2.6v11H8zM13.4 6.5H16v11h-2.6z" fill="currentColor"/></svg>
+          </button>
+          <button class="player__btn player__mute" id="playerMute" type="button" aria-pressed="false" aria-label="Дууг хаах">
+            <svg class="player__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5h3l4-3.3v11.6l-4-3.3H5z" fill="currentColor"/><path class="player__waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.2 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path class="player__cross" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════════ FIREWORKS (from the star) ═════════════ -->
+  <div class="sky" id="sky" hidden>
+    <canvas id="skySlow" aria-hidden="true"></canvas><canvas id="skyFast" aria-hidden="true"></canvas><canvas id="skyCanvas" aria-hidden="true"></canvas>
+    <button class="sky__close" id="skyClose" type="button" aria-label="Салютыг хаах">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <!-- ═════════════ LETTER OVERLAY ═════════════ -->
+  <div class="reader" id="reader" hidden>
+    <div class="reader__backdrop" data-close></div>
+
+    <div class="reader__env" id="readerEnv" aria-hidden="true">
+      <span class="renv__back"></span>
+      <span class="renv__paper"><span class="renv__paper-line"></span><span class="renv__paper-line"></span><span class="renv__paper-line"></span></span>
+      <span class="renv__front"></span>
+      <span class="renv__flap"><span class="renv__flap-out"></span><span class="renv__flap-in"></span></span>
+      <span class="renv__seal"><span class="seal-sprig"></span><span class="seal-wax"></span></span>
+    </div>
+
+    <article class="paper" id="paper" role="dialog" aria-modal="true" aria-labelledby="paperGreeting" tabindex="-1">
+      <button class="paper__close" type="button" data-close aria-label="Захидлыг хаах">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+      <span class="paper__seal" aria-hidden="true"></span>
+      <div class="paper__scroll">
+        <p class="paper__meta"><span id="paperNo"></span><span class="paper__dot">·</span><span id="paperLabel"></span></p>
+        <p class="paper__date" id="paperDate"></p>
+        <h2 class="paper__greeting" id="paperGreeting"></h2>
+        <div class="paper__body" id="paperBody"></div>
+        <div class="paper__closing">
+          <p class="paper__signoff" id="paperSignoff"></p>
+          <p class="paper__signature" id="paperSignature"></p>
+        </div>
+        <svg class="paper__pressed" viewBox="0 0 80 110" aria-hidden="true">
+          <path d="M40 108C40 80 38 60 41 40" stroke="#7B8A6B" stroke-width="1.2" fill="none"/>
+          <path d="M40 78c-10-2-16-9-17-16 8 0 15 6 17 16zM41 64c9-3 14-10 14-16-7 1-13 7-14 16z" fill="#93A07F" opacity=".8"/>
+          <g transform="translate(41 30)" opacity=".9">
+            <ellipse rx="7" ry="13" transform="rotate(0) translate(0 -11)" fill="#A77B70"/>
+            <ellipse rx="7" ry="13" transform="rotate(72) translate(0 -11)" fill="#A77B70"/>
+            <ellipse rx="7" ry="13" transform="rotate(144) translate(0 -11)" fill="#A77B70"/>
+            <ellipse rx="7" ry="13" transform="rotate(216) translate(0 -11)" fill="#A77B70"/>
+            <ellipse rx="7" ry="13" transform="rotate(288) translate(0 -11)" fill="#A77B70"/>
+            <circle r="4.5" fill="#D6B98D"/>
+          </g>
+        </svg>
+        <button class="paper__fold" type="button" data-close>нугалаад хадгалах</button>
+      </div>
+    </article>
+  </div>
+
+  <!-- ═════════════ PASSCODE (before a letter) ═════════════ -->
+  <div class="lock" id="lock" hidden>
+    <div class="lock__backdrop" data-close></div>
+    <form class="lock__card" id="lockCard" role="dialog" aria-modal="true" aria-labelledby="lockPrompt" aria-describedby="lockError" tabindex="-1" novalidate autocomplete="off">
+      <button class="lock__close" type="button" data-close aria-label="Хаах">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+      <span class="lock__seal" aria-hidden="true"></span>
+      <p class="lock__prompt" id="lockPrompt">Та үүнийг нээхийн тулд нууц үгийг оруулна уу.</p>
+      <div class="lock__digits" id="lockDigits" role="group" aria-label="Нууц үг, 6 оронтой тоо"></div>
+      <p class="lock__error" id="lockError" role="alert"></p>
+    </form>
+  </div>
+
+  <!-- ═════════════ SECRET NOTE ═════════════ -->
+  <div class="secret" id="secret" hidden>
+    <div class="secret__backdrop" data-close></div>
+    <div class="secret__card" role="dialog" aria-modal="true" aria-labelledby="secretTitle" tabindex="-1">
+      <button class="secret__close" type="button" data-close aria-label="Хаах">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+      <svg class="secret__watch" viewBox="0 0 100 118" aria-hidden="true">
+        <defs>
+          <radialGradient id="swRim" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#F6E6C4"/><stop offset=".45" stop-color="#C9A56E"/><stop offset=".85" stop-color="#8C6A3C"/><stop offset="1" stop-color="#5E4527"/></radialGradient>
+          <radialGradient id="swFace" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#FFFBF2"/><stop offset=".8" stop-color="#F1E4CF"/><stop offset="1" stop-color="#DCC7A8"/></radialGradient>
+        </defs>
+        <circle cx="50" cy="9" r="6.2" fill="none" stroke="#B8955E" stroke-width="2.2"/>
+        <rect x="45" y="13" width="10" height="7" rx="2" fill="url(#swRim)"/>
+        <circle cx="50" cy="68" r="46" fill="url(#swRim)"/>
+        <circle cx="50" cy="68" r="40.5" fill="url(#swFace)" stroke="#8C6A3C" stroke-width=".8"/>
+        <circle cx="50" cy="68" r="35" fill="none" stroke="#A9874F" stroke-width=".5" opacity=".7"/>
+        <g class="secret__ticks" stroke="#6B4A3A" stroke-linecap="round"></g>
+        <line class="sw-hour" x1="50" y1="68" x2="50" y2="50" stroke="#3A2228" stroke-width="2.6" stroke-linecap="round"/>
+        <line class="sw-min" x1="50" y1="68" x2="50" y2="40" stroke="#3A2228" stroke-width="1.6" stroke-linecap="round"/>
+        <g class="sw-sec"><line x1="50" y1="75" x2="50" y2="36" stroke="#8E3B45" stroke-width=".9" stroke-linecap="round"/><circle cx="50" cy="68" r="2.4" fill="#8E3B45"/></g>
+        <circle cx="50" cy="68" r="1" fill="#F6E6C4"/>
+        <path d="M24 46 Q34 32 52 30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".35"/>
+      </svg>
+      <p class="secret__title" id="secretTitle"></p>
+      <div class="secret__count" id="secretCount" role="timer" aria-label="Шинэ он хүртэл">
+        <p class="secret__count-label">Шинэ он хүртэл</p>
+        <p class="secret__units">
+          <span class="secret__unit"><b data-u="d">0</b><small>өдөр</small></span>
+          <span class="secret__unit"><b data-u="h">00</b><small>цаг</small></span>
+          <span class="secret__unit"><b data-u="m">00</b><small>минут</small></span>
+          <span class="secret__unit"><b data-u="s">00</b><small>секунд</small></span>
+        </p>
+      </div>
+      <p class="secret__text" id="secretText"></p>
+    </div>
+  </div>
+
+  <script src="js/content.js"></script>
+  <script src="js/flowers.js"></script>
+  <script src="js/opening.js"></script>
+  <script src="js/tree.js"></script>
+  <script src="js/polaroids.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/lock.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/fireworks.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

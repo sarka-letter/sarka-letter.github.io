@@ -1,0 +1,268 @@
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const body = document.body;
+  const home = $("home");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ───────── tree, letters & secret ─────────
+  const read = new Set();
+  const secret = window.Secret();
+  const lock = window.Lock();
+  // nothing new opens while the sky show is on or another overlay is up
+  const busy = () => (fireworks && fireworks.running) || lock.isOpen || secret.isOpen || !$("reader").hidden;
+  const tree = window.Tree.build({
+    onLetterTap: function (i, btn) {
+      if (busy()) return false;
+      if (lock.needs(i)) {
+        // the passcode first; shown inside the tap so phones raise the keyboard
+        lock.open(i, btn, (n, b) => reader.open(n, b));
+        return false;
+      }
+      return true;
+    },
+    onLetter: (i, btn) => reader.open(i, btn),
+    onSecret: (btn) => { if (!busy()) secret.open(btn); },
+    onStar: (btn) => startFireworks(btn)
+  });
+  const reader = window.Reader({
+    onClose: function (i) {
+      read.add(i);
+      updateProgress();
+    }
+  });
+
+  function updateProgress() {
+    const n = read.size, total = tree.count;
+    const p = $("treeProgress");
+    if (n === 0) { p.textContent = ""; return; }
+    p.textContent = n + " / " + total + " захидал нээгдлээ";
+    if (n >= total) {
+      const s = document.querySelector(".hanger--secret");
+      s && s.classList.add("is-hinting");
+    }
+  }
+
+  // ───────── snow ─────────
+  // Three layers of flakes (far, middle, near), each drawn once into a tile
+  // that repeats, then slid down the screen by the GPU with a slow sideways
+  // sway. Nothing is redrawn while it snows, so the snow costs no work per
+  // frame and never competes with the other animations.
+  function Snow(host) {
+    const LAYERS = [
+      { n: 26, r: [0.5, 1.0], a: [0.16, 0.26], speed: 14, sway: 7, swayT: 7.5 },
+      { n: 20, r: [0.9, 1.5], a: [0.22, 0.34], speed: 22, sway: 10, swayT: 6.1 },
+      { n: 12, r: [1.4, 2.2], a: [0.3, 0.42], speed: 33, sway: 13, swayT: 5.2 }
+    ];
+    let on = false, built = "", layers = [];
+    function tile(L, W, T) {
+      const c = document.createElement("canvas");
+      c.width = W; c.height = T;
+      const g = c.getContext("2d");
+      g.fillStyle = "#FFF6EC";
+      const n = Math.round(L.n * Math.min(1.6, Math.max(0.6, (W * T) / (390 * 800))));
+      for (let i = 0; i < n; i++) {
+        const x = Math.random() * W, y = Math.random() * T;
+        const r = L.r[0] + Math.random() * (L.r[1] - L.r[0]);
+        g.globalAlpha = L.a[0] + Math.random() * (L.a[1] - L.a[0]);
+        // drawn again across each edge it touches, so the tile repeats seamlessly
+        const xs = [x], ys = [y];
+        if (x < r) xs.push(x + W); else if (x > W - r) xs.push(x - W);
+        if (y < r) ys.push(y + T); else if (y > T - r) ys.push(y - T);
+        xs.forEach(function (px) { ys.forEach(function (py) { g.beginPath(); g.arc(px, py, r, 0, Math.PI * 2); g.fill(); }); });
+      }
+      return c;
+    }
+    function build() {
+      const W = Math.ceil(window.innerWidth), T = Math.max(640, Math.ceil(Math.max(window.innerHeight, window.innerWidth)));
+      const key = W + "x" + T;
+      // phone toolbars change the height while scrolling: only rebuild when
+      // the width really changes (turning the device)
+      if (key.split("x")[0] === built.split("x")[0]) return;
+      built = key;
+      host.textContent = "";
+      layers = LAYERS.map(function (L) {
+        const sway = document.createElement("div");
+        sway.className = "snow__sway";
+        sway.style.animationDuration = L.swayT + "s";
+        sway.style.setProperty("--sway", L.sway + "px");
+        const fall = document.createElement("div");
+        fall.className = "snow__fall";
+        // the tile twice, one above the other: as it slides down by one tile
+        // height the picture is the same again, so the fall loops seamlessly
+        const a = tile(L, W, T), b = a.cloneNode();
+        b.getContext("2d").drawImage(a, 0, 0);
+        fall.append(a, b);
+        fall.style.height = 2 * T + "px";
+        fall.style.top = -T + "px";
+        fall.style.setProperty("--tile", T + "px");
+        fall.style.animationDuration = (T / L.speed).toFixed(1) + "s";
+        // start each layer at a different point of its fall
+        fall.style.animationDelay = (-Math.random() * T / L.speed).toFixed(1) + "s";
+        sway.appendChild(fall);
+        host.appendChild(sway);
+        return sway;
+      });
+    }
+    window.addEventListener("resize", function () { if (on) build(); });
+    return {
+      start: function () {
+        if (on || reduceMotion) return;
+        on = true;
+        build();
+        host.classList.add("is-on");
+      },
+      // the sky show covers the room: the snow rests under it
+      hold: function (h) { host.classList.toggle("is-held", !!h); }
+    };
+  }
+  const snow = Snow($("snow"));
+
+  // ───────── music corner ─────────
+  const music = window.Music();
+  const mbtn = $("musicToggle");
+  const panel = $("player");
+  const playBtn = $("playerPlay");
+  const muteBtn = $("playerMute");
+  const titleEl = $("playerTitle");
+  const subEl = $("playerSub");
+
+  // The records turn at about 5 s a turn. They speed up and slow down like
+  // a real turntable instead of starting or stopping dead.
+  const spins = [mbtn.querySelector(".music__label"), panel.querySelector(".player__label")]
+    .map(function (el) {
+      if (!el.animate || reduceMotion) return null;
+      const a = el.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 5200, iterations: Infinity });
+      a.pause();
+      return a;
+    })
+    .filter(Boolean);
+  let rate = 0, target = 0, spinRaf = 0, spinLast = 0;
+  function spinStep(ts) {
+    const dt = Math.min(0.05, (ts - (spinLast || ts)) / 1000);
+    spinLast = ts;
+    rate += (target - rate) * (1 - Math.exp(-dt / (target > rate ? 0.45 : 0.32)));
+    if (Math.abs(target - rate) < 0.02) rate = target;
+    spins.forEach(function (a) {
+      if (rate <= 0) { a.pause(); return; }
+      a.playbackRate = rate;
+      if (a.playState !== "running") a.play();
+    });
+    spinRaf = rate === target ? 0 : requestAnimationFrame(spinStep);
+  }
+  function spinTo(t) {
+    target = t;
+    if (!spins.length || spinRaf) return;
+    spinLast = 0;
+    spinRaf = requestAnimationFrame(spinStep);
+  }
+
+  function render() {
+    const st = music.state, on = st === "playing", busy = st === "loading";
+    mbtn.classList.toggle("is-playing", on);
+    panel.classList.toggle("is-playing", on);
+    panel.classList.toggle("is-loading", busy);
+    panel.classList.toggle("is-muted", music.muted);
+    titleEl.textContent = music.title;
+    subEl.textContent = st === "error" ? "тоглуулах боломжгүй" : music.subtitle;
+    playBtn.disabled = st === "error";
+    playBtn.setAttribute("aria-label", on || busy ? "Түр зогсоох" : "Тоглуулах");
+    playBtn.setAttribute("aria-busy", String(busy));
+    muteBtn.setAttribute("aria-pressed", String(music.muted));
+    muteBtn.setAttribute("aria-label", music.muted ? "Дууг нээх" : "Дууг хаах");
+    const label = on ? "Хөгжим, тоглож байна" : "Хөгжим";
+    mbtn.setAttribute("aria-label", label);
+    mbtn.title = label;
+    spinTo(on ? 1 : 0);
+  }
+  music.onchange = render;
+  render();
+
+  let closeTimer = 0;
+  function openPlayer() {
+    music.warm();
+    clearTimeout(closeTimer);
+    panel.hidden = false;
+    void panel.offsetWidth;            // let the opening transition run
+    panel.classList.add("is-open");
+    mbtn.setAttribute("aria-expanded", "true");
+  }
+  function closePlayer(returnFocus) {
+    if (panel.hidden || !panel.classList.contains("is-open")) return;
+    panel.classList.remove("is-open");
+    mbtn.setAttribute("aria-expanded", "false");
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(function () { panel.hidden = true; }, reduceMotion ? 0 : 340);
+    if (returnFocus) mbtn.focus({ preventScroll: true });
+  }
+
+  mbtn.addEventListener("click", function () {
+    if (panel.classList.contains("is-open")) closePlayer(false); else openPlayer();
+  });
+  playBtn.addEventListener("click", function () {
+    if (music.state === "playing" || music.state === "loading") music.pause(); else music.play();
+  });
+  muteBtn.addEventListener("click", function () { music.setMuted(!music.muted); });
+  // a tap anywhere else tucks the player away (the tap still does its job)
+  document.addEventListener("click", function (e) {
+    if (!panel.classList.contains("is-open")) return;
+    if (panel.contains(e.target) || mbtn.contains(e.target)) return;
+    closePlayer(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !panel.classList.contains("is-open")) return;
+    closePlayer(panel.contains(document.activeElement));
+  });
+
+  // ───────── fireworks from the star ─────────
+  let fireworks = null;
+  function startFireworks(btn) {
+    // only once the room is lit, and not over an open letter or note
+    if (!home.classList.contains("is-lit") || busy()) return;
+    fireworks = fireworks || window.Fireworks({
+      onFading: function () {
+        body.classList.remove("is-fireworks");
+        music.duck(false);
+        snow.hold(false);
+        // the close button is going away: give focus back to the star
+        const a = document.activeElement;
+        if (a && a.closest && a.closest("#sky")) btn.focus({ preventScroll: true });
+      },
+      onEnd: function () {
+        btn.removeAttribute("aria-disabled");
+        const a = document.activeElement;
+        if (!a || a === document.body || a === btn) btn.focus({ preventScroll: true });
+      }
+    });
+    closePlayer(false);
+    // the music player's mute also silences the fireworks
+    if (fireworks.play(music.muted)) {
+      body.classList.add("is-fireworks");
+      music.duck(true);                    // the song steps back for the show
+      snow.hold(true);
+      btn.setAttribute("aria-disabled", "true");
+    }
+  }
+
+  // ───────── opening → home ─────────
+  window.Opening({
+    onReveal: function () {
+      body.classList.remove("is-opening");
+      home.setAttribute("aria-hidden", "false");
+      home.classList.add("is-revealed");
+      // lights come on a moment after the room appears
+      setTimeout(() => home.classList.add("is-lit"), reduceMotion ? 0 : 250);
+    },
+    onDone: function () {
+      // the snow begins once the flowers have gone, so the two never compete
+      snow.start();
+      // only move focus if it was left inside the (now hidden) opening
+      const a = document.activeElement;
+      if (a && a.closest && a.closest("#opening")) {
+        const first = tree.buttons[0];
+        first && first.focus({ preventScroll: true });
+      }
+    }
+  });
+})();
