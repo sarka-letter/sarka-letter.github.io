@@ -232,6 +232,7 @@
     // change the GPU does), under the star itself
     const starGlow = layer("tree__starglow");
     el("circle", { cx: 200, cy: 42, r: 56, fill: "url(#starGlow)" }, starGlow);
+    const coreLayer = layer("tree__cores");
     const fx = layer("tree__fx");
     // twinkling sparkles are small elements of their own, so they never
     // repaint the drawing they sit on
@@ -267,6 +268,32 @@
       }
       el("circle", { r: 1.7, fill: "#A77B70" }, g);
     }
+    // two gingerbread friends and a pair of mittens, tied with a bit of thread
+    [0, 1, 2].forEach(function (k) {
+      const p = spot(10, 2);
+      if (!p) return;
+      const g = el("g", { transform: "translate(" + f1(p.x) + " " + f1(p.y) + ") rotate(" + [-9, 7, 4][k] + ") scale(1.15)" }, ornaments);
+      el("path", { d: "M0 -14V-8", stroke: "#B9A07A", "stroke-width": 0.7 }, g);
+      if (k < 2) {
+        const body = "M0 -10a4.3 4.3 0 0 1 3.2 7.2l4.2 -.6a1.9 1.9 0 0 1 .5 3.8L4 1.2l1.9 5.6a2 2 0 0 1-3.8 1.4L0 4.8-2.1 8.2a2 2 0 0 1-3.8-1.4L-4 1.2l-3.9-.8a1.9 1.9 0 0 1 .5-3.8l4.2.6A4.3 4.3 0 0 1 0 -10z";
+        el("path", { d: body, fill: "#1A0C08", opacity: ".35", transform: "translate(.8 1.2)" }, g);
+        el("path", { d: body, fill: "#B07A50", stroke: "#F3E2CC", "stroke-width": 0.7, "stroke-linejoin": "round" }, g);
+        el("path", { d: "M-1.6 -4.6Q0 -3.2 1.6 -4.6", fill: "none", stroke: "#4A2818", "stroke-width": 0.7, "stroke-linecap": "round" }, g);
+        el("circle", { cx: -1.6, cy: -6.4, r: 0.65, fill: "#4A2818" }, g);
+        el("circle", { cx: 1.6, cy: -6.4, r: 0.65, fill: "#4A2818" }, g);
+        el("circle", { cy: 0.4, r: 0.75, fill: "#F3E2CC" }, g);
+        el("circle", { cy: 3, r: 0.75, fill: "#F3E2CC" }, g);
+        // one wears a bow tie, the other a bow in the hair
+        el("path", { d: "M0 0l-2.6 -1.6v3.2zM0 0l2.6 -1.6v3.2z", fill: "#793F49", transform: k ? "translate(2.6 -9.6) rotate(24)" : "translate(0 -2.2)" }, g);
+      } else {
+        [-1, 1].forEach(function (s) {
+          const m = el("g", { transform: "translate(" + s * 4.6 + " 0) rotate(" + s * -10 + ") scale(" + s + " 1)" }, g);
+          el("path", { d: "M-3 -4H3V1.2Q3 7 0 7T-3 1.2z M-2.6 .8Q-6.4 -1.8 -5.6 1.2T-2.4 4.4z", fill: s < 0 ? "#8E4450" : "#A4636C" }, m);
+          el("rect", { x: -3.6, y: -6.4, width: 7.2, height: 3, rx: 1.4, fill: "#F0E2D2" }, m);
+        });
+        el("path", { d: "M-4.6 -6Q0 -11 4.6 -6", fill: "none", stroke: "#E9D8C8", "stroke-width": 0.7 }, g);
+      }
+    });
     // a few motes of gold dust rising slowly in the warmth of the lights
     for (let i = 0; i < 5; i++) {
       const m = document.createElement("span");
@@ -285,7 +312,7 @@
 
     // ── fairy lights ──
     const lights = el("g", { class: "tree-lights" }, svg);
-    const cores = el("g", { class: "tree-lights" }, fx);
+    const cores = el("g", { class: "tree-lights" }, coreLayer);
     let li = 0;
     [0, 1, 2, 3, 4, 5].forEach(function (ti) {
       const t = TIERS[ti];
@@ -302,10 +329,9 @@
         const x = (1 - u) * (1 - u) * xL + 2 * (1 - u) * u * CX + u * u * xR;
         const y = (1 - u) * (1 - u) * yL + 2 * (1 - u) * u * cy + u * u * yR + 2.5;
         const rose = rnd() < 0.12;
-        const st = "--i:" + li;
         // glows are spread over three layers that breathe out of step
-        el("circle", { cx: f1(x), cy: f1(y), r: 8, fill: rose ? "url(#glowRose)" : "url(#glowWarm)", class: "tree-light", style: st }, glowLayers[Math.floor(rnd() * 3)]);
-        el("circle", { cx: f1(x), cy: f1(y), r: 2.1, fill: rose ? "#F6DDD4" : "#FFF0D4", class: "tree-light", style: st }, cores);
+        el("circle", { cx: f1(x), cy: f1(y), r: 8, fill: rose ? "url(#glowRose)" : "url(#glowWarm)" }, glowLayers[Math.floor(rnd() * 3)]);
+        el("circle", { cx: f1(x), cy: f1(y), r: 2.1, fill: rose ? "#F6DDD4" : "#FFF0D4" }, cores);
         li++;
       }
     });
@@ -413,7 +439,7 @@
       b.style.setProperty("--len", h.len);
       b.style.setProperty("--sway", h.sway + "s");
       b.style.setProperty("--i", i);
-      b.setAttribute("aria-label", "Захидал " + (i + 1) + ": " + letter.label + " — нээх");
+      b.setAttribute("aria-label", "Захидал " + (i + 1) + (letter.label ? ": " + letter.label : "") + " — нээх");
       b.innerHTML = envelopeMarkup();
       b.addEventListener("click", function () {
         // a small tug on the thread before the envelope lifts away
@@ -474,6 +500,8 @@
       hit.addEventListener("click", function (e) { if (giftEls[k]) giftHop(giftEls[k], hit, e); });
       layer.appendChild(hit);
     });
+
+    if (window.Pandas) window.Pandas.couple(layer);
 
     // the star on top: starts the fireworks
     const star = document.createElement("button");

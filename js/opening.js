@@ -53,8 +53,6 @@
     const lg = el("linearGradient", { id: "hleaf", x1: "0", y1: "1", x2: "0", y2: "0" }, defs);
     el("stop", { offset: "0", "stop-color": "#1B3026" }, lg);
     el("stop", { offset: "1", "stop-color": "#57785F" }, lg);
-    const shadow = el("filter", { id: "hshadow", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
-    el("feDropShadow", { dx: "0", dy: "1.5", stdDeviation: "1.6", "flood-color": "#3A0A16", "flood-opacity": ".35" }, shadow);
 
     // stem
     el("path", {
@@ -89,13 +87,13 @@
       for (let j = 0; j < r.n; j++) {
         const a = (j / r.n) * 360 + i * 23;
         const g = el("g", { transform: "rotate(" + a.toFixed(1) + ")" }, inner);
-        el("path", {
-          class: "hf-petal",
-          d: rosePetal(r.L, r.hw),
-          fill: "url(#hp" + i + ")",
-          filter: "url(#hshadow)",
-          style: "--d:" + (r.d + j * 0.03).toFixed(2) + "s"
-        }, g);
+        // the shade is two faint outlines under each petal: a blur filter here
+        // would be worked out again for twenty petals on every frame
+        const p = el("g", { class: "hf-petal", style: "--d:" + (r.d + j * 0.03).toFixed(2) + "s" }, g);
+        const d = rosePetal(r.L, r.hw);
+        el("path", { d: d, fill: "none", stroke: "#3A0A16", "stroke-width": "4.5", "stroke-opacity": ".09" }, p);
+        el("path", { d: d, fill: "none", stroke: "#3A0A16", "stroke-width": "2", "stroke-opacity": ".16" }, p);
+        el("path", { d: d, fill: "url(#hp" + i + ")" }, p);
       }
     });
     // spiral heart of the rose
@@ -139,7 +137,7 @@
     function resize() {
       W = window.innerWidth;
       H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2);
+      dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.25 : 2);
     }
 
     // While zoomed out the camera sees past the screen edges, so the
@@ -343,8 +341,15 @@
     // position and opacity change, which the GPU does, so it stays smooth
     // even on a slow phone.
     let parting = null;
-    function prepareScatter(host) {
+    // (drawn a few flowers at a time, so the camera keeps drifting meanwhile)
+    async function prepareScatter(host) {
       if (parting) return;
+      let slice = performance.now();
+      const breath = async function () {
+        if (performance.now() - slice < 7) return;
+        await new Promise(requestAnimationFrame);
+        slice = performance.now();
+      };
       const now0 = performance.now() - t0;
       const z = zoomAt(now0);
       const maxD = Math.hypot(Math.max(origin.x, W - origin.x), Math.max(origin.y, H - origin.y)) || 1;
@@ -390,11 +395,12 @@
       ["left", "top", "width", "height", "transformOrigin"].forEach(function (k) { rest.style[k] = baked.style[k]; });
       const rg = rest.getContext("2d");
       rg.setTransform(dpr, 0, 0, dpr, -bx * dpr, -by * dpr);
-      flowers.forEach(function (f) { if (f.start <= now0 && !chosen.has(f)) paint(rg, f, done(f)); });
+      for (const f of flowers) if (f.start <= now0 && !chosen.has(f)) { paint(rg, f, done(f)); await breath(); }
       rest.style.visibility = "hidden";
       baked.parentNode.insertBefore(rest, baked.nextSibling);
-      onScreen.forEach(function (f) {
-        if (!chosen.has(f)) return;
+      for (const f of onScreen) {
+        if (!chosen.has(f)) continue;
+        await breath();
         // drawn exactly as in the field (shadow, leaves, turn), on its own layer
         const w = f.size * 1.9;
         const c = document.createElement("canvas");
@@ -415,15 +421,14 @@
           ox: (dx / d) * (26 + r() * 54), oy: (dy / d) * (14 + r() * 30),
           fall: 70 + r() * 110, spin: (r() - 0.5) * 0.9, sway: 4 + r() * 7, ph: r() * 6.28
         });
-      });
+      }
       layer.style.visibility = "hidden";
       host.appendChild(layer);
       parting = { layer: layer, items: items, rest: rest };
     }
-    function scatter(host) {
+    function scatter() {
       running = false;
       cancelAnimationFrame(raf);
-      prepareScatter(host);
       const layer = parting.layer;
       // the blooms take the field's place, at the camera's last zoom
       layer.style.transformOrigin = origin.x + "px " + origin.y + "px";
@@ -565,8 +570,10 @@
       // meanwhile each bloom is readied for the farewell
       await wait(total + 80);
       if (!alive()) return;
-      flood.prepareScatter(canvas.parentNode);
-      await wait(340);
+      await Promise.all([
+        flood.prepareScatter(canvas.parentNode),
+        wait(340)
+      ]);
       if (alive()) finish();
     }
 

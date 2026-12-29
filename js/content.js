@@ -46,6 +46,8 @@ window.GIFT_CONTENT = {
       // Зургаа assets/photos/ хавтсанд хийгээд `src`-д замыг нь бичнэ
       // (жишээ нь "assets/photos/01.jpg"). `src` хоосон бол түр орлуулга харагдана.
       // `caption` — зургийн доор гараар бичсэн мэт жижиг үг (хүсвэл).
+      // `doodle` — үг бичээгүй үед доор нь гарах жижиг зураас зураг:
+      //   kiss, thread, ring, panda, plane, rose (хоосон бол юу ч гарахгүй).
       // `alt` — зургийг харж чадахгүй хүнд зориулсан товч тайлбар (хүсвэл).
       // 5–6 зураг тохиромжтой (хамгийн ихдээ 8).
       label: "",
@@ -53,12 +55,12 @@ window.GIFT_CONTENT = {
       date: "",
       greeting: "",
       photos: [
-        { src: "assets/photos/01.jpg", caption: "", alt: "Хацар дээр үнсэж буй хосын сэлфи" },
-        { src: "assets/photos/02.jpg", caption: "", alt: "Хацраа нийлүүлсэн хосын сэлфи" },
-        { src: "assets/photos/03.jpg", caption: "", alt: "Ижил хүрэм, зангиатай хос лифтний толинд" },
-        { src: "assets/photos/04.jpg", caption: "", alt: "Чихмэл тоглоомон малгайтай хосын сэлфи" },
-        { src: "assets/photos/05.jpg", caption: "", alt: "Ижил хар цамцтай, хөтлөлцсөн хос нисэх буудалд" },
-        { src: "assets/photos/06.jpg", caption: "", alt: "Сарнай барьж, уруулаа цорвойлгосон хар цагаан сэлфи" }
+        { src: "assets/photos/01.jpg", caption: "", doodle: "kiss", alt: "Хацар дээр үнсэж буй хосын сэлфи" },
+        { src: "assets/photos/02.jpg", caption: "", doodle: "thread", alt: "Хацраа нийлүүлсэн хосын сэлфи" },
+        { src: "assets/photos/03.jpg", caption: "", doodle: "ring", alt: "Ижил хүрэм, зангиатай хос лифтний толинд" },
+        { src: "assets/photos/04.jpg", caption: "", doodle: "panda", alt: "Чихмэл тоглоомон малгайтай хосын сэлфи" },
+        { src: "assets/photos/05.jpg", caption: "", doodle: "plane", alt: "Ижил хар цамцтай, хөтлөлцсөн хос нисэх буудалд" },
+        { src: "assets/photos/06.jpg", caption: "", doodle: "rose", alt: "Сарнай барьж, уруулаа цорвойлгосон хар цагаан сэлфи" }
       ],
       signoff: "",
       signature: ""

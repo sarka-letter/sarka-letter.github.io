@@ -34,17 +34,101 @@
     return "polygon(" + pts.join(",") + ")";
   }
 
-  function photoHtml(p, k, esc) {
+  // Every photo is fetched and decoded before it is needed (once the room is
+  // quiet), so nothing has to be unpacked while a card is moving. Each also
+  // leaves a tiny, soft copy of itself: stretched over the print it looks out
+  // of focus, and fading it away brings the photo into focus. Only opacity
+  // changes, never a blur filter, so it stays smooth on a phone.
+  const prints = {};
+  function print(src) {
+    if (prints[src]) return prints[src];
+    const img = new Image();
+    img.src = src;
+    const loaded = img.decode ? img.decode() : new Promise(function (ok, no) { img.onload = ok; img.onerror = no; });
+    prints[src] = loaded.then(function () {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
+      // halve it step by step: one big jump would leave hard, blocky colours
+      let from = img, fx = sx, fy = sy, fs = side, c = null;
+      for (let s = 320; s >= 20; s /= 2) {
+        c = document.createElement("canvas");
+        c.width = c.height = s;
+        c.getContext("2d").drawImage(from, fx, fy, fs, fs, 0, 0, s, s);
+        from = c; fx = fy = 0; fs = s;
+      }
+      // the same old-print colours the photo has in css/style.css (sepia .22,
+      // saturate .86, contrast .94, brightness 1.02), worked out once here
+      const g = c.getContext("2d");
+      try {
+        const px = g.getImageData(0, 0, c.width, c.height), d = px.data;
+        for (let q = 0; q < d.length; q += 4) {
+          const R = d[q], G = d[q + 1], B = d[q + 2], m = 0.22;
+          let a = [
+            R + m * (0.393 * R + 0.769 * G + 0.189 * B - R),
+            G + m * (0.349 * R + 0.686 * G + 0.168 * B - G),
+            B + m * (0.272 * R + 0.534 * G + 0.131 * B - B)
+          ];
+          const l = 0.213 * a[0] + 0.715 * a[1] + 0.072 * a[2];
+          a = a.map(function (v) { return ((l + (v - l) * 0.86 - 127.5) * 0.94 + 127.5) * 1.02; });
+          d[q] = a[0]; d[q + 1] = a[1]; d[q + 2] = a[2];
+        }
+        g.putImageData(px, 0, 0);
+      } catch (e) { /* opened straight from a folder: the plain colours will do */ }
+      return { img: img, soft: c };     // holding the image keeps it decoded
+    }).catch(function () { delete prints[src]; return null; });
+    return prints[src];
+  }
+  async function preload(list) {
+    for (const p of list || []) if (p && p.src) await print(p.src);
+  }
+
+  // little pencil drawings for the space under a photo (`doodle` in content.js)
+  const HEART = "M0 5.5C-5 1.8 -7 -.6 -6.6 -3.2A3.4 3.4 0 0 1 0 -3.6A3.4 3.4 0 0 1 6.6 -3.2C7 -.6 5 1.8 0 5.5z";
+  const heart = (x, y, s, r, full) => '<path d="' + HEART + '" transform="translate(' + x + " " + y + ") rotate(" + r + ") scale(" + s + ')"' + (full ? ' fill="#B45A66" stroke="none"' : "") + "/>";
+  const DOODLES = {
+    // a kiss: two lips and a heart flying off
+    kiss: '<path d="M46 14Q52 7 56.500 9.500Q60 11.500 63.500 9.500Q68 7 74 14Q67 22.500 60 22.500T46 14z" fill="#B45A66" stroke="none" opacity=".85"/><path d="M47.500 14Q54 15.500 60 14.200T72.500 14" stroke="#F2E7D3"/>' + heart(82, 7, .62, 16, 1) + heart(91, 13, .42, -12),
+    // two hearts tied by one thread
+    thread: '<path d="M8 17Q24 6 38 13M82 13Q96 20 112 9"/><path d="M52 15Q60 24 68 15"/>' + heart(45, 13, 1.15, -10, 1) + heart(75, 13, 1.15, 10),
+    ring: '<circle cx="54" cy="15" r="7.500"/><circle cx="64" cy="15" r="7.500"/><path d="M50.500 6l3.500 -3.500 3.500 3.500 -3.500 2z" fill="#F7E9D6"/>' + heart(80, 9, .5, 14, 1) + heart(38, 9, .5, -14, 1),
+    panda: '<g transform="translate(47 14)"><circle cx="-6" cy="-6" r="2.600" fill="#5B2733"/><circle cx="6" cy="-6" r="2.600" fill="#5B2733"/><ellipse rx="9" ry="7.800" fill="#FBF3E8"/><path d="M-4.600 -.6v1.400M4.600 -.6v1.400M-1.500 2.600Q0 4 1.500 2.600" stroke-width="1.500"/></g><g transform="translate(73 14)"><circle cx="-6" cy="-6" r="2.600" fill="#5B2733"/><circle cx="6" cy="-6" r="2.600" fill="#5B2733"/><ellipse rx="9" ry="7.800" fill="#FBF3E8"/><path d="M-6 .4Q-4.600 -1 -3.200 .4M3.200 .4Q4.600 -1 6 .4M-1.500 2.600Q0 4 1.500 2.600" stroke-width="1.200"/></g>' + heart(60, 6, .5, 0, 1),
+    // a little plane whose trail loops into a heart
+    plane: '<path d="M14 20C28 24 40 22 47 15C38 9 40 1 47 5C54 1 56 9 47 15C58 23 74 20 86 12" stroke-dasharray="2.600 2.600"/><path d="M87 13L106 4 98 20 94.500 14.500z M94.500 14.500L106 4" fill="#F7E9D6"/>',
+    rose: '<path d="M44 20Q60 23 76 11M56 20.500Q53 14.500 58 13Q61 17 56 20.500M65 17.500Q69 22 73 19Q70 15.500 65 17.500"/><path d="M76 11C71 8 73 1.500 79 2.500C85 1 88 7 84 10.500Q80 13.500 76 11z" fill="#B45A66" stroke="none"/><path d="M78 8Q77 5 80 5T82 8Q80 10 78 8" stroke="#F2E7D3"/>' + heart(94, 8, .5, 12)
+  };
+  function doodle(name) {
+    return DOODLES[name] ? '<svg class="pola__doodle" viewBox="0 0 120 26" aria-hidden="true">' + DOODLES[name] + "</svg>" : "";
+  }
+
+  // a few tiny hearts drift up from a photo that has just come into focus
+  function hearts(card) {
+    if (reduceMotion) return;
+    [[24, -14, 0], [52, 6, 260], [76, 15, 120]].forEach(function (h) {
+      const s = document.createElement("span");
+      s.className = "pola__heart";
+      s.style.left = h[0] + "%";
+      card.appendChild(s);
+      const drop = function () { s.remove(); };
+      s.animate([
+        { transform: "translate(0, 0) scale(.3)", opacity: 0 },
+        { transform: "translate(" + h[1] * 0.5 + "px, -22px) scale(1) rotate(" + h[1] + "deg)", opacity: .95, offset: 0.3 },
+        { transform: "translate(" + h[1] + "px, -78px) scale(.8) rotate(" + -h[1] + "deg)", opacity: 0 }
+      ], { duration: 2300, delay: h[2], easing: "cubic-bezier(.3, .5, .5, 1)", fill: "both" }).finished.then(drop, drop);
+    });
+  }
+
+  function photoHtml(p, k, esc, big) {
     const img = p.src
-      ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || "") + '" draggable="false" decoding="async">'
+      ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || "") + '" draggable="false" decoding="' + (big ? "sync" : "async") + '">'
       : '<span class="pola__empty">[Зураг ' + (k + 1) + "]</span>";
-    return '<span class="pola__shade"></span>' +
-      '<span class="pola__paper" style="background-color:' + TINTS[k % TINTS.length] + ";clip-path:" + roughEdge(k + 3) + '">' +
-      '<span class="pola__photo">' + img + '<span class="pola__develop"></span><span class="pola__gloss"></span></span>' +
-      '<span class="pola__caption">' + esc(p.caption || "") + "</span>" +
-      "</span>" +
+    // the ragged edge is cut from the card alone: the photo lies on top of it,
+    // so nothing that moves or fades has to be cut out again on every frame
+    return '<span class="pola__hold"><span class="pola__shade"></span>' +
+      '<span class="pola__paper" style="background-color:' + TINTS[k % TINTS.length] + ";clip-path:" + roughEdge(k + 3) + '"></span>' +
+      '<span class="pola__photo">' + img + '<span class="pola__soft"></span><span class="pola__develop"></span><span class="pola__gloss"></span></span>' +
+      '<span class="pola__caption">' + (p.caption ? esc(p.caption) : doodle(p.doodle)) + "</span>" +
       // a strip of old paper tape holding it to the next page
-      '<span class="pola__tape" style="--tr:' + TAPE[k % TAPE.length] + 'deg;--tx:' + (k % 2 ? 8 : -6) + '%"></span>';
+      '<span class="pola__tape" style="--tr:' + TAPE[k % TAPE.length] + 'deg;--tx:' + (k % 2 ? 8 : -6) + '%"></span></span>';
   }
 
   function mount(host, photos, overlayHost) {
@@ -53,7 +137,7 @@
     const n = list.length;
     host.innerHTML =
       '<div class="polas" role="group" aria-roledescription="зургийн цомог" aria-label="Зургууд">' +
-        '<div class="polas__stack"></div>' +
+        '<div class="polas__stack">' + (window.Pandas ? '<span class="polas__peek" aria-hidden="true">' + window.Pandas.peek() + "</span>" : "") + "</div>" +
         '<div class="polas__nav">' +
           '<button class="polas__btn" type="button" data-dir="-1" aria-label="Өмнөх зураг">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
@@ -72,11 +156,47 @@
       const c = document.createElement("div");
       c.className = "pola";
       c.innerHTML = photoHtml(p, k, esc);
+      // a print that hasn't been looked at yet is still undeveloped
+      if (p.src && !reduceMotion) {
+        c.classList.add("is-raw");
+        print(p.src).then(function (pr) {
+          if (pr && c.classList.contains("is-raw")) {
+            const soft = document.createElement("canvas");
+            soft.width = soft.height = pr.soft.width;
+            soft.getContext("2d").drawImage(pr.soft, 0, 0);
+            c.querySelector(".pola__soft").appendChild(soft);
+          }
+        });
+      }
       stack.appendChild(c);
       return c;
     });
 
-    let i = 0, busy = false, zoom = null;
+    let i = 0, busy = false, zoom = null, queued = null, gone = false;
+
+    // the first time a photo reaches the front it develops, like an instant
+    // print; it waits for the picture itself if that is still on its way
+    function develop(k) {
+      const c = cards[k];
+      if (!c.classList.contains("is-raw") || c.dataset.seen) return;
+      c.dataset.seen = "1";
+      print(list[k].src).then(function () {
+        if (gone) return;
+        c.classList.add("is-developing");
+        c.querySelector(".pola__develop").addEventListener("animationend", function () {
+          // done: the two veils are taken off, leaving just the photo
+          c.classList.remove("is-raw", "is-developing");
+          if (k === i && !zoom && !gone) hearts(c);
+        }, { once: true });
+      });
+    }
+    // one tap made while a photo is still moving is kept, not lost
+    function rest() {
+      busy = false;
+      const next = queued;
+      queued = null;
+      if (next && !gone && !zoom) next();
+    }
 
     // where a photo lies when it is `slot` places from the front
     function slotTransform(k, slot, extra) {
@@ -108,8 +228,7 @@
         c.classList.toggle("is-front", slot === 0);
         c.setAttribute("aria-hidden", slot === 0 ? "false" : "true");
         if (slot === 0) {
-          // the first time a photo reaches the front it develops, like an instant print
-          if (!c.dataset.seen) { c.dataset.seen = "1"; c.classList.add("is-developing"); }
+          develop(k);
           c.tabIndex = 0;
           c.setAttribute("role", "button");
           c.setAttribute("aria-label", "Зураг " + (k + 1) + ", томруулж харах");
@@ -125,14 +244,22 @@
     // the counter and the arrows follow at once, not after the motion
     function ui() {
       count.textContent = "Зураг " + (i + 1) + " / " + n;
+      const a = document.activeElement;
       prevBtn.disabled = i === 0;
       nextBtn.disabled = i === n - 1;
+      // an arrow that goes to rest hands the focus to the photo, so the
+      // keyboard keeps working
+      if ((a === prevBtn && prevBtn.disabled) || (a === nextBtn && nextBtn.disabled)) {
+        cards[i].tabIndex = 0;
+        cards[i].focus({ preventScroll: true });
+      }
       root.classList.toggle("is-last", i === n - 1);
     }
 
     // the front photo swings out to one side, then tucks in at the back
     async function forward(dir, fromX) {
-      if (busy || i >= n - 1) return;
+      if (busy) { queued = function () { forward(1, 0); }; return; }
+      if (i >= n - 1) return;
       busy = true;
       const card = cards[i], k = i, W = stack.offsetWidth;
       i++;
@@ -140,12 +267,16 @@
       if (reduceMotion) {
         arrange(null, 0);
         card.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 220 });
-        busy = false;
+        rest();
         return;
       }
       const out = slotTransform(k, 0, { x: dir * W * 0.92, lift: 18, rot: dir * 15 });
       card.style.zIndex = String(n + 1);   // stays on top while it swings out
+      // let go of the float from where it is, so the card doesn't twitch
+      const hold = card.querySelector(".pola__hold"), at = getComputedStyle(hold).transform;
       card.classList.remove("is-front");
+      if (at !== "none") hold.animate([{ transform: at }, { transform: "none" }], { duration: 400, easing: "ease-out" });
+      develop(i);
       // the others move up while it is out
       cards.forEach(function (c, j) { if (c !== card) { c.style.zIndex = String(n - slotOf(j)); glide(c, slotTransform(j, slotOf(j)), 620, EASE_SETTLE); } });
       const far = Math.abs(fromX || 0) / (W * 0.92);
@@ -153,23 +284,24 @@
       card.style.zIndex = "0";
       await glide(card, slotTransform(k, slotOf(k)), 520, EASE_TUCK);
       arrange(null, 0);
-      busy = false;
+      rest();
     }
 
     // the last photo put away comes out from the back and lands in front
     async function back() {
-      if (busy || i <= 0) return;
+      if (busy) { queued = back; return; }
+      if (i <= 0) return;
       busy = true;
       i--;
       ui();
       const card = cards[i], W = stack.offsetWidth;
-      if (reduceMotion) { arrange(null, 0); busy = false; return; }
+      if (reduceMotion) { arrange(null, 0); rest(); return; }
       cards.forEach(function (c, j) { if (c !== card) glide(c, slotTransform(j, slotOf(j)), 620, EASE_SETTLE); });
       await glide(card, slotTransform(i, 0, { x: -W * 0.92, lift: 18, rot: -15 }), 320, EASE_TUCK);
       card.style.zIndex = String(n + 1);
       await glide(card, slotTransform(i, 0), 520, EASE_SETTLE);
       arrange(null, 0);
-      busy = false;
+      rest();
     }
 
     // ── dragging the front photo ──
@@ -196,6 +328,7 @@
       if (!card || card !== cards[i] || busy || zoom || (e.button && e.button !== 0)) return;
       card.getAnimations().forEach(function (a) { a.cancel(); });
       if (cards[i + 1]) cards[i + 1].getAnimations().forEach(function (a) { a.cancel(); });
+      queued = null;
       drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), x: 0, moved: false, hist: [[performance.now(), e.clientX]], card: card };
       card.setPointerCapture(e.pointerId);
       card.classList.add("is-held");
@@ -257,7 +390,7 @@
       el.className = "pola-zoom";
       el.innerHTML =
         '<div class="pola-zoom__backdrop" data-zoom-close></div>' +
-        '<div class="pola pola--big">' + photoHtml(list[i], i, esc) + "</div>" +
+        '<div class="pola pola--big">' + photoHtml(list[i], i, esc, true) + "</div>" +
         '<button class="pola-zoom__close" type="button" data-zoom-close aria-label="Хаах">' +
           '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>';
       el.setAttribute("role", "dialog");
@@ -284,8 +417,9 @@
         ((a.top + a.height / 2) - (b.top + b.height / 2)).toFixed(1) + "px) rotate(" + r + "deg) scale(" + s.toFixed(4) + ")";
     }
     async function closeZoom(instant) {
-      if (!zoom || zoom.closing) return;
+      if (!zoom) return;
       const z = zoom;
+      if (z.closing) { if (instant) { z.el.remove(); zoom = null; } return; }
       z.closing = true;
       if (!instant && !reduceMotion) {
         const to = flight(z.card, z.big);
@@ -295,6 +429,7 @@
       } else if (!instant) {
         await z.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }).finished.catch(function () {});
       }
+      if (zoom !== z) return;           // the letter was put away meanwhile
       z.card.style.visibility = "";
       z.el.remove();
       zoom = null;
@@ -320,9 +455,9 @@
         if (e.key === "Tab") { e.preventDefault(); zoom.el.querySelector(".pola-zoom__close").focus(); return true; }
         return false;
       },
-      destroy: function () { closeZoom(true); }
+      destroy: function () { gone = true; queued = null; drag = null; closeZoom(true); }
     };
   }
 
-  window.Polaroids = { mount: mount };
+  window.Polaroids = { mount: mount, preload: preload };
 })();

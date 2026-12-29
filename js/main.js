@@ -11,9 +11,12 @@
   const secret = window.Secret();
   const lock = window.Lock();
   // nothing new opens while the sky show is on or another overlay is up
-  const busy = () => (fireworks && fireworks.running) || lock.isOpen || secret.isOpen || !$("reader").hidden;
+  const busy = () => (fireworks && fireworks.running) || lock.isOpen || secret.isOpen || !$("reader").hidden ||
+    // an envelope just tapped is about to lift off
+    !!document.querySelector(".hanger.is-tugged");
   const tree = window.Tree.build({
     onLetterTap: function (i, btn) {
+      if (reader.after(() => btn.click())) return false;
       if (busy()) return false;
       if (lock.needs(i)) {
         // the passcode first; shown inside the tap so phones raise the keyboard
@@ -245,6 +248,18 @@
     }
   }
 
+  // what the letters will need is unpacked while nothing is moving much, so
+  // opening one never has to wait for it
+  function warm() {
+    const css = getComputedStyle(document.documentElement);
+    ["--letter-mottle", "--letter-grain"].forEach(function (v) {
+      const m = /url\(["']?(.+?)["']?\)/.exec(css.getPropertyValue(v));
+      if (m) { const im = new Image(); im.src = new URL(m[1].replace(/^\.\.\//, ""), document.baseURI).href; keep.push(im); if (im.decode) im.decode().catch(function () {}); }
+    });
+    window.GIFT_CONTENT.letters.forEach(function (L) { if (L.photos && window.Polaroids) window.Polaroids.preload(L.photos.slice(0, 8)); });
+  }
+  const keep = [];
+
   // ───────── opening → home ─────────
   window.Opening({
     onReveal: function () {
@@ -257,6 +272,8 @@
     onDone: function () {
       // the snow begins once the flowers have gone, so the two never compete
       snow.start();
+      // and only then are the photographs and paper textures made ready
+      setTimeout(warm, 1200);
       // only move focus if it was left inside the (now hidden) opening
       const a = document.activeElement;
       if (a && a.closest && a.closest("#opening")) {
