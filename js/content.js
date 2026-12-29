@@ -53,12 +53,12 @@ window.GIFT_CONTENT = {
       date: "",
       greeting: "",
       photos: [
-        { src: "", caption: "", alt: "" },
-        { src: "", caption: "", alt: "" },
-        { src: "", caption: "", alt: "" },
-        { src: "", caption: "", alt: "" },
-        { src: "", caption: "", alt: "" },
-        { src: "", caption: "", alt: "" }
+        { src: "assets/photos/01.jpg", caption: "", alt: "Хацар дээр үнсэж буй хосын сэлфи" },
+        { src: "assets/photos/02.jpg", caption: "", alt: "Хацраа нийлүүлсэн хосын сэлфи" },
+        { src: "assets/photos/03.jpg", caption: "", alt: "Ижил хүрэм, зангиатай хос лифтний толинд" },
+        { src: "assets/photos/04.jpg", caption: "", alt: "Чихмэл тоглоомон малгайтай хосын сэлфи" },
+        { src: "assets/photos/05.jpg", caption: "", alt: "Ижил хар цамцтай, хөтлөлцсөн хос нисэх буудалд" },
+        { src: "assets/photos/06.jpg", caption: "", alt: "Сарнай барьж, уруулаа цорвойлгосон хар цагаан сэлфи" }
       ],
       signoff: "",
       signature: ""
