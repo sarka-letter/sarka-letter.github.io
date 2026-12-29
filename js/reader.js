@@ -45,10 +45,12 @@
   }
 
   function trapFocus(container, e) {
-    const f = container.querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])");
+    // only what can really take the focus: not hidden, not resting
+    const f = Array.prototype.filter.call(container.querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])"),
+      function (n) { return !n.disabled && n.getClientRects().length; });
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === container)) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 
@@ -61,7 +63,7 @@
     const scroller = paper.querySelector(".paper__scroll");
     const content = window.GIFT_CONTENT;
     let busy = false, current = -1, source = null, pending = null, wantClose = false;
-    let gallery = null;
+    let gallery = null, restTimer = 0;
 
     function fill(i) {
       const L = content.letters[i];
@@ -90,11 +92,7 @@
     }
 
     async function open(i, btn) {
-      if (busy) {
-        // a tap that lands while a letter is still folding away is kept, not lost
-        if (root.classList.contains("is-closing")) pending = [i, btn];
-        return;
-      }
+      if (busy) return;
       busy = true;
       wantClose = false;
       current = i;
@@ -107,6 +105,9 @@
       // let layout settle, then fade the room down
       await new Promise(requestAnimationFrame);
       root.classList.add("is-visible");
+      // once the room has gone dark its small movements rest
+      clearTimeout(restTimer);
+      restTimer = setTimeout(function () { document.body.classList.add("is-resting"); }, 600);
 
       if (reduceMotion) {
         env.style.opacity = "0";
@@ -175,7 +176,8 @@
     }
 
     function finishClose() {
-      if (gallery) gallery.destroy();
+      if (gallery) { gallery.destroy(); gallery = null; }
+      wake();
       root.hidden = true;
       root.className = "reader";
       paper.getAnimations && paper.getAnimations().forEach((a) => a.cancel());
@@ -192,8 +194,13 @@
       if (pending) {
         const next = pending;
         pending = null;
-        open(next[0], next[1]);
+        next();
       }
+    }
+
+    function wake() {
+      clearTimeout(restTimer);
+      document.body.classList.remove("is-resting");
     }
 
     async function close() {
@@ -237,6 +244,7 @@
 
       // …and the envelope floats back to its branch, arriving at the
       // angle the branch is swaying to
+      wake();
       const v = flyVector(source.querySelector(".hanger__env"), env);
       root.classList.remove("is-visible");
       await anim(env, arc(
@@ -257,7 +265,17 @@
       if (e.key === "Tab") trapFocus(paper, e);
     });
 
-    return { open: open, close: close };
+    return {
+      open: open,
+      close: close,
+      // a tap that lands while a letter floats home is kept, not lost:
+      // it is carried out as soon as the letter is back on its branch
+      after: function (fn) {
+        if (root.hidden || !root.classList.contains("is-closing")) return false;
+        pending = fn;
+        return true;
+      }
+    };
   }
 
   // ───────────── the hidden ornament ─────────────

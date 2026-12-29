@@ -46,7 +46,9 @@ js/flowers.js       canvas flower engine (petal sprites, blooming)
 js/opening.js       envelope → rose → flower flood → curtain fall
 js/tree.js          the procedurally drawn SVG tree, hanging letters, secret ornament
 js/reader.js        envelope-to-letter animation and the secret note
+js/pandas.js        the two pandas under the tree, and the one peeking over a letter
 js/polaroids.js     the stack of photographs in the 3rd letter
+assets/textures/    paper and room grain, as ready pictures
 assets/photos/      the photographs for the 3rd letter
 js/lock.js          the six-digit passcode in front of each letter
 js/music.js         music: Web Audio music box, optional song file, one shared player
@@ -54,6 +56,8 @@ js/fireworks.js     the star's fireworks show: canvas sparks and synthesised sou
 js/main.js          wiring: snow, the music corner, the star, opening → tree
 assets/music/       album cover
 ```
+
+**Romantic touches (added at the owner's request):** two small pandas in glasses sit under the tree, sharing one long scarf. They breathe and blink, let a tiny heart go now and then, and nuzzle when tapped; one of them peeks over the top of an open letter. Outside the window the stars draw a small heart, and two gingerbread friends and a pair of mittens hang on the tree. Under each photo without a `caption` there is a little pencil drawing (`doodle` in `js/content.js`: `kiss`, `thread`, `ring`, `panda`, `plane`, `rose`, or empty for none), and a few tiny hearts drift up when a photo has come into focus. None of it adds any words.
 
 ## Notes
 
@@ -67,6 +71,7 @@ assets/music/       album cover
 - Music: the song starts loading when the player is opened, so play is quick. It fades in and out rather than cutting, and steps back to a lower volume while the fireworks play. iPhones and iPads don't let a web page set a song's volume, so there it simply starts and stops; the built-in music box fades and steps back everywhere.
 - Letters: each opens as a sheet of warm cream stationery: an even tone with a fine grain and barely-there clouding, a fine gilt frame just inside the edge and warm light from above, a soft aged edge and thin gilt flourishes in the corners. The greeting and signature are handwritten (Bad Script), the letter itself is set in EB Garamond with indented paragraphs, and the closing sits to the right as in a hand-written letter. A long letter scrolls inside the sheet, its words fading softly at the top and bottom edges. The letter's `label` appears small at the top; leave it empty to hide it.
 - Small touches: the gifts under the tree give a little hop when tapped (the lid lifts and a few gold sparks fly); now and then a bauble catches the light; a few motes of gold dust drift up through the tree's glow, which breathes very slightly like candlelight. A letter's lines appear one after another as it unfolds, under a small wax seal on its top edge. In the photo letter each photo is held by a strip of old tape, develops like an instant print the first time it reaches the front, and the front one floats a little as if held in a hand. All of it rests under *reduce motion*.
+- Photos: each is decoded ahead of time, once the room is quiet. A photo nobody has looked at yet lies undeveloped in the stack; when it reaches the front, a milky veil and an out-of-focus copy (a 20-pixel canvas, stretched) fade away in one unbroken curve. No blur filter is ever animated. While a letter is open, the room behind it rests.
 - Smoothness: every transition only fades or moves GPU layers. The tree lights twinkle on their own layers, and the flower flood paints most blooms from pre-rendered images. At the end the field comes apart from the centre: the flowers lying on the surface of the pile become loose blooms that drift outward, sink a little, turn and fade (the ones near the middle first), while the field beneath them opens slightly and fades. That field is redrawn without the loose blooms, so no flower is ever seen twice, and a flower only comes loose when everything drawn over it does too, so the layering never jumps. The blooms are drawn once while the field holds still, then only moved and faded. The snow is three layers of flakes drawn once into tiles that the GPU slides down with a slow sway, and it begins only after the flowers have gone. The star's glow and the twinkling sparkles are separate small layers, so they never repaint the tree drawing.
 
 ## Хасагдсан, дахин нэмэхгүй зүйлс · Removed on purpose — do not add back
@@ -89,9 +94,9 @@ The owner decided these are unnecessary. Do not bring them back in later changes
 
 **Чимэглэл ба хэсгүүд · Decoration and sections**
 - Захидлын цаасан дээрх хоёр нугалаасны зураас (бичвэрийг хэрчих мэт харагдсан) · No fold lines across the letter paper (they read as cuts through the words).
-- Зүрх хэлбэртэй чимэглэл, хэт олон зүрх, сарнай · No heart ornament, no excess hearts or roses.
+- Зүрх хэлбэртэй чимэглэл, хэт олон зүрх, сарнай · No heart ornament, no excess hearts or roses. (Exception the owner asked for: the small romantic touches described above.)
 - Модны доорх хэсгүүд: хуучин хэвлэсэн зургууд (Дурсамж), "Шинэ оны ерөөл" ба тоолуур, төгсгөлийн "Шинэ оны мэнд хүргэе / [Нэр]", "дугтуйг дахин нээх", доош гүйлгэх тэмдэг · Nothing below the tree: no old prints (memories), no New Year wish or countdown below the tree (the only countdown is inside the pocket watch's note, at the owner's request), no closing line or signature, no replay link, no scroll cue.
 - Лаа, том арын он, олсон дээр өлгөсөн зураг (хавчаар), галерейн тор · No candle, giant background year, photos on a string with pegs, or gallery grid.
 - Хүйтэн хөх, саарал өнгө; хэт их алт; модон байшин, фермийн загвар · No cold blue/grey palette, excess gold, or wooden-cabin / farmhouse look.
-- Шинэ боломж (feature) нэмэхгүй — байгаа зүйлээ л сайжруулна · No new features; only refine what exists. (Exceptions the owner asked for themselves: the fireworks, the song, the letter passcode, the fireworks × button, the pocket watch's New Year countdown and the photographs in the 3rd letter.)
+- Шинэ боломж (feature) нэмэхгүй — байгаа зүйлээ л сайжруулна · No new features; only refine what exists. (Exceptions the owner asked for themselves: the fireworks, the song, the letter passcode, the fireworks × button, the pocket watch's New Year countdown the photographs in the 3rd letter, and the pandas and other romantic touches.)
 
