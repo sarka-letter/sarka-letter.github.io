@@ -12,7 +12,7 @@ Plain HTML, CSS and JavaScript. Nothing to install and no build step.
 
 ## Make it yours
 
-All the personal text is in **`js/content.js`**. Letters 1 to 3 hold the owner's own words and photos; a field still waiting for words holds a neutral placeholder in square brackets, such as `[Захидлын гарчиг]` or `[Нэр]`. Replace each one with your own words.
+All the personal text is in **`js/content.js`**. All four letters hold the owner's own words and photos; a field still waiting for words holds a neutral placeholder in square brackets, such as `[Захидлын гарчиг]` or `[Нэр]`. Replace each one with your own words.
 
 | Field | What it changes |
 | --- | --- |

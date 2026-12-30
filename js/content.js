@@ -65,16 +65,15 @@ window.GIFT_CONTENT = {
       signature: ""
     },
     {
-      label: "[Захидлын гарчиг]",
+      label: "",
       password: "061826",
       date: "",
-      greeting: "[Мэндчилгээ],",
+      greeting: "Шинэ жилийн мэнд хайрт минь",
       body: [
-        "[Захидлынхаа эхний догол мөрийг энд бичнэ үү.]",
-        "[Дараагийн догол мөр.]"
+        "Хязгааргүй их хайртай шүү"
       ],
-      signoff: "[Төгсгөлийн үг],",
-      signature: "[Нэр]"
+      signoff: "",
+      signature: "ZESMOH HOSMEZ"
     }
   ],
 
