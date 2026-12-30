@@ -104,8 +104,11 @@
       paper.style.opacity = "0";
       // let layout settle, then fade the room down
       await new Promise(requestAnimationFrame);
-      // a letter long enough to scroll has no empty corner for the pressed flower
-      paper.classList.toggle("is-long", scroller.scrollHeight > scroller.clientHeight + 2);
+      // the pressed flower lies in the corner only when no words reach it
+      paper.classList.remove("is-full");
+      const words = paper.querySelector(".paper__body").getBoundingClientRect().bottom;
+      const flower = paper.querySelector(".paper__pressed").getBoundingClientRect().top;
+      paper.classList.toggle("is-full", words > flower - 8 || scroller.scrollHeight > scroller.clientHeight + 2);
       root.classList.add("is-visible");
       // once the room has gone dark its small movements rest
       clearTimeout(restTimer);

@@ -84,6 +84,7 @@ The owner decided these are unnecessary. Do not bring them back in later changes
 - Нээлтийн доорх мөр ("Шинэ жил гарахын өмнөхөн") · No line of text under the opening envelope.
 - Модны дээрх "2026 — 2027" · No year line above the tree.
 - "дугтуй дээр дарж нээгээрэй", "дарж нээгээрэй" зэрэг заавар · No instruction hints.
+- Захидлын доорх "нугалаад хадгалах" товч (× тэмдгээр хаана) · No "fold away" button under a letter; the × closes it.
 - Захидал нээгдэхэд дугтуйн дээрх гарчиг · No title on the envelope as a letter opens.
 - Дугтуй, чимэглэлийн хажуугийн тайлбар бичиг, хэдэн захидал уншсаныг харуулах мөр · No labels beside envelopes and no visible "N letters read" progress text.
 - Шинэ бичиг, үг, жишээ захидал, дурсамж бүү зохио — бүх хувийн үгийг эзэн нь өөрөө бичнэ · Never write letters, memories or sample messages; the owner writes all personal text.
