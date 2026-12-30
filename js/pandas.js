@@ -66,15 +66,29 @@
     setTimeout(blink, 1700 + Math.random() * 2600);
   }
 
+  // the two of them in one scarf
+  function pair() {
+    return '<span class="panda panda--a">' + body({ scarf: true, tilt: 7 }) + '</span><span class="panda panda--b">' + body({ bow: true, tilt: -9 }) + "</span>" +
+      // one long scarf, shared: it goes round both, and a heart is knitted into its end
+      '<svg class="pandas__scarf" viewBox="0 0 96 63" focusable="false"><path d="M36 38Q50 47 64 41" fill="none" stroke="#7C3540" stroke-width="6.400"/><path d="M36 37.500Q50 46 64 40.300" fill="none" stroke="#9A4653" stroke-width="5"/><path d="M43 39.500l-1 4.600M50 41.400v4.600M57 40.600l.9 4.500" stroke="#F0DFCF" stroke-width="1.300" opacity=".8"/>' +
+      '<g transform="rotate(5 52 44)"><path d="M47.500 43h9v13.500h-9z" fill="#8E3F4B"/><path d="M52 53C49 50.800 48.400 49.600 48.600 48.300A1.800 1.800 0 0 1 52 48A1.800 1.800 0 0 1 55.400 48.300C55.600 49.600 55 50.800 52 53z" fill="#F0DFCF"/><path d="M49 56.500v2.300M52 56.500v2.300M55 56.500v2.300" stroke="#F0DFCF" stroke-width="1"/></g></svg>';
+  }
+
+  // for the keepsake letter: the same two, cuddled up inside a heart
+  function keepsake() {
+    return '<div class="keepsake" aria-hidden="true"><svg class="keepsake__heart" viewBox="0 0 200 176" focusable="false">' +
+      '<path class="keepsake__fill" d="M100 168C40 122 12 90 12 54A44 44 0 0 1 100 44A44 44 0 0 1 188 54C188 90 160 122 100 168z"/>' +
+      '<path class="keepsake__line" pathLength="1" d="M100 168C40 122 12 90 12 54A44 44 0 0 1 100 44A44 44 0 0 1 188 54C188 90 160 122 100 168z"/></svg>' +
+      '<i class="keepsake__sprig"></i><i class="keepsake__sprig"></i>' +
+      '<span class="pandas pandas--letter">' + pair() + "</span></div>";
+  }
+
   function couple(host) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "pandas";
     b.setAttribute("aria-label", "Хоёр бяцхан панда");
-    b.innerHTML = '<span class="panda panda--a">' + body({ scarf: true, tilt: 7 }) + '</span><span class="panda panda--b">' + body({ bow: true, tilt: -9 }) + "</span>" +
-      // one long scarf, shared: it goes round both, and a heart is knitted into its end
-      '<svg class="pandas__scarf" viewBox="0 0 96 63" focusable="false"><path d="M36 38Q50 47 64 41" fill="none" stroke="#7C3540" stroke-width="6.400"/><path d="M36 37.500Q50 46 64 40.300" fill="none" stroke="#9A4653" stroke-width="5"/><path d="M43 39.500l-1 4.600M50 41.400v4.600M57 40.600l.9 4.500" stroke="#F0DFCF" stroke-width="1.300" opacity=".8"/>' +
-      '<g transform="rotate(5 52 44)"><path d="M47.500 43h9v13.500h-9z" fill="#8E3F4B"/><path d="M52 53C49 50.800 48.400 49.600 48.600 48.300A1.800 1.800 0 0 1 52 48A1.800 1.800 0 0 1 55.400 48.300C55.600 49.600 55 50.800 52 53z" fill="#F0DFCF"/><path d="M49 56.500v2.300M52 56.500v2.300M55 56.500v2.300" stroke="#F0DFCF" stroke-width="1"/></g></svg>';
+    b.innerHTML = pair();
     let timer = 0;
     b.addEventListener("click", function () {
       if (b.classList.contains("is-cuddling")) return;
@@ -105,7 +119,7 @@
     }, 7500);
   }
 
-  window.Pandas = { couple: couple, peek: peek };
+  window.Pandas = { couple: couple, peek: peek, keepsake: keepsake };
   const onLetter = document.getElementById("paperPeek");
   if (onLetter) onLetter.innerHTML = peek();
 })();
