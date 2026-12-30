@@ -73,7 +73,8 @@ window.GIFT_CONTENT = {
         "Хязгааргүй их хайртай шүү"
       ],
       signoff: "",
-      signature: "ZESMOH HOSMEZ"
+      signature: "ZESMOH HOSMEZ",
+      keepsake: true          // үгс голдоо, доор нь зүрхэн дотор хоёр панда
     }
   ],
 

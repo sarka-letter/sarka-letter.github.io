@@ -83,10 +83,14 @@
       else { paper.removeAttribute("aria-labelledby"); paper.setAttribute("aria-label", photos ? "Зургууд" : "Захидал"); }
       if (photos) gallery = window.Polaroids.mount(bodyEl, L.photos, root);
       else bodyEl.innerHTML = (L.body || []).map((p) => "<p>" + esc(p) + "</p>").join("");
+      // the keepsake: a few words in the middle of the sheet, and the two pandas
+      const keepsake = !photos && !!L.keepsake && !!window.Pandas;
+      paper.classList.toggle("paper--keepsake", keepsake);
+      if (keepsake) bodyEl.insertAdjacentHTML("beforeend", window.Pandas.keepsake());
       document.getElementById("paperSignoff").textContent = L.signoff || "";
       document.getElementById("paperSignature").textContent = L.signature || "";
       // each line gets its turn to appear as the letter opens
-      paper.querySelectorAll(".paper__greeting, .paper__body > p, .paper__closing").forEach(function (n, k) { n.style.setProperty("--n", k); });
+      paper.querySelectorAll(".paper__greeting, .paper__body > p, .keepsake, .paper__closing").forEach(function (n, k) { n.style.setProperty("--n", k); });
       paper.classList.remove("is-writing");
       scroller.scrollTop = 0;
     }

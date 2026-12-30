@@ -57,7 +57,7 @@ js/main.js          wiring: snow, the music corner, the star, opening → tree
 assets/music/       album cover
 ```
 
-**Romantic touches (added at the owner's request):** two small pandas in glasses sit under the tree, sharing one long scarf. They breathe and blink, let a tiny heart go now and then, and nuzzle when tapped; one of them peeks over the top of an open letter. Outside the window the stars draw a small heart, and two gingerbread friends and a pair of mittens hang on the tree. Under each photo without a `caption` there is a little pencil drawing (`doodle` in `js/content.js`: `kiss`, `thread`, `ring`, `panda`, `plane`, `rose`, or empty for none), and a few tiny hearts drift up when a photo has come into focus. None of it adds any words.
+**Romantic touches (added at the owner's request):** two small pandas in glasses sit under the tree, sharing one long scarf. They breathe and blink, let a tiny heart go now and then, and nuzzle when tapped; one of them peeks over the top of an open letter. Outside the window the stars draw a small heart, and two gingerbread friends and a pair of mittens hang on the tree. Under each photo without a `caption` there is a little pencil drawing (`doodle` in `js/content.js`: `kiss`, `thread`, `ring`, `panda`, `plane`, `rose`, or empty for none), and a few tiny hearts drift up when a photo has come into focus. The 4th letter is a keepsake (`keepsake: true` in `js/content.js`): its few words sit in the middle of the sheet, over the two pandas cuddled up in a heart that is drawn in one stroke. None of it adds any words.
 
 ## Notes
 
