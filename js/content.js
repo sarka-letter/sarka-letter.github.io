@@ -13,33 +13,32 @@
  *  • `date` хоосон ("") бол огноо харагдахгүй.
  *  • `password` — тухайн захидлын 6 оронтой нууц үг (зөвхөн тоо).
  *    Захидал бүрт өөр өөр байж болно. Хоосон ("") бол нууц үггүй нээгдэнэ.
- *    Одоо зөвхөн 4-р захидал нууц үгтэй (060813).
+ *    Одоо зөвхөн 4-р захидал нууц үгтэй (061826).
  */
 window.GIFT_CONTENT = {
   letters: [
     {
-      label: "[Захидлын гарчиг]",
+      label: "",
       password: "",
       date: "",
-      greeting: "[Мэндчилгээ],",
+      greeting: "Хайрт Мөнхдөө",
       body: [
-        "[Захидлынхаа эхний догол мөрийг энд бичнэ үү.]",
-        "[Дараагийн догол мөр.]"
+        "Чи бид хоёрын анхны шинэ жилийн баярын мэнд!:3",
+        "Дээш доош гүйлдэх энэ цасан ширхэгүүдийг чамтайгаа хамт хараад зогсож байвал хичнээн сайхан бэ хайраа:3 Би хаана ч байсан чи тэнд байдаг. Чи минь хаана ч байсан хайр нь дэргэд чинь байх юм шүү. Хамтдаа л байвал энэ дэлхий дээрх хамгийн жаргалтай хүмүүс шүү хоёулаа. Залуу насаа чамаар л нэрлэе хайрт Мөнх минь❤️🌌"
       ],
-      signoff: "[Төгсгөлийн үг],",
-      signature: "[Нэр]"
+      signoff: "",
+      signature: "HOSMEZ"
     },
     {
-      label: "[Захидлын гарчиг]",
+      label: "",
       password: "",
       date: "",
-      greeting: "[Мэндчилгээ],",
+      greeting: "You are nominated to the best boyfriend in the whole world",
       body: [
-        "[Захидлынхаа эхний догол мөрийг энд бичнэ үү.]",
-        "[Дараагийн догол мөр.]"
+        "Never have i ever been this closer and safer with someone other than you love. You know i “used to” write, draw and some other activities. But guess what!!?? The word “used to” is no longer with me now. Since i started dating you everything has been going perfect. Your love makes me feel like i have wings. And i want to be the best girlfriend for you too. I hope our love never ends. To my soulmate, love u to eternity. Happy new year baby❤️"
       ],
-      signoff: "[Төгсгөлийн үг],",
-      signature: "[Нэр]"
+      signoff: "",
+      signature: ""
     },
     {
       // 3-р захидал: текстийн оронд гэрэл зургийн жижиг овоо.
@@ -67,7 +66,7 @@ window.GIFT_CONTENT = {
     },
     {
       label: "[Захидлын гарчиг]",
-      password: "060813",
+      password: "061826",
       date: "",
       greeting: "[Мэндчилгээ],",
       body: [
@@ -88,6 +87,6 @@ window.GIFT_CONTENT = {
 
 // Арын хөгжим: тоглуулагч энэ файлыг тоглуулна. Файл олдохгүй бол
 // хөгжмийн хайрцаг (Нам гүм шөнө) тоглоно.
-window.GIFT_MUSIC_SRC = "assets/music/mystery-of-love.mp3";
-window.GIFT_MUSIC_TITLE = "Mystery of Love";
-window.GIFT_MUSIC_SUBTITLE = "Sufjan Stevens";
+window.GIFT_MUSIC_SRC = "assets/music/wonderwall.mp3";
+window.GIFT_MUSIC_TITLE = "Wonderwall";
+window.GIFT_MUSIC_SUBTITLE = "Oasis";
